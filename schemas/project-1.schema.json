@@ -1,0 +1,463 @@
+{
+  "$defs": {
+    "CurrencyFormat": {
+      "additionalProperties": false,
+      "description": "A number with a currency symbol before or after it.",
+      "properties": {
+        "after": {
+          "description": "The symbol follows the number, as in `1,235 kr`.",
+          "type": "boolean"
+        },
+        "decimals": {
+          "format": "uint8",
+          "maximum": 12,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "What cells call this definition, unique in the workbook.",
+          "maxLength": 32,
+          "minLength": 1,
+          "type": "string"
+        },
+        "symbol": {
+          "maxLength": 8,
+          "type": "string"
+        },
+        "thousands": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "symbol",
+        "after",
+        "decimals",
+        "thousands"
+      ],
+      "type": "object"
+    },
+    "DateFormat": {
+      "additionalProperties": false,
+      "description": "A date format: a name and the style its cells show.",
+      "properties": {
+        "name": {
+          "description": "What cells call this definition, unique in the project.",
+          "maxLength": 32,
+          "minLength": 1,
+          "type": "string"
+        },
+        "style": {
+          "$ref": "#/$defs/DateStyle"
+        }
+      },
+      "required": [
+        "name",
+        "style"
+      ],
+      "type": "object"
+    },
+    "DateStyle": {
+      "description": "How a date is written.",
+      "oneOf": [
+        {
+          "const": "iso",
+          "description": "2026-12-31",
+          "type": "string"
+        },
+        {
+          "const": "day-month-year",
+          "description": "31/12/2026",
+          "type": "string"
+        },
+        {
+          "const": "month-day-year",
+          "description": "12/31/2026",
+          "type": "string"
+        },
+        {
+          "const": "long",
+          "description": "31 Dec 2026",
+          "type": "string"
+        },
+        {
+          "const": "month-year",
+          "description": "Dec 2026",
+          "type": "string"
+        }
+      ]
+    },
+    "Formats": {
+      "additionalProperties": false,
+      "description": "The project's definitions: at least one of each kind. The first of a\nkind takes the cells of another of that kind when it is deleted.",
+      "properties": {
+        "currency": {
+          "items": {
+            "$ref": "#/$defs/CurrencyFormat"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "date": {
+          "default": [
+            {
+              "name": "Date",
+              "style": "iso"
+            }
+          ],
+          "items": {
+            "$ref": "#/$defs/DateFormat"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "number": {
+          "items": {
+            "$ref": "#/$defs/NumberFormat"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "percent": {
+          "items": {
+            "$ref": "#/$defs/PercentFormat"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "number",
+        "currency",
+        "percent"
+      ],
+      "type": "object"
+    },
+    "Graph": {
+      "additionalProperties": false,
+      "description": "A graph as `project.json` holds it.",
+      "properties": {
+        "by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Period"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Add the rows of a Data table up by month, quarter or year of a\ndate in the labels column, in place of by each day."
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind",
+          "default": "bar"
+        },
+        "labels": {
+          "description": "The column of a Data table whose values are the labels: rows with\nthe same label are added up. A Calc range has its labels in its\nfirst column or row and names none here.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "The name by which docs and decks show the graph. Unique among the\ngraphs without regard to case.",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "source": {
+          "description": "The Data or Calc tab the graph reads, by name. Empty until one is\nchosen.",
+          "type": "string"
+        },
+        "total": {
+          "$ref": "#/$defs/Total",
+          "description": "What a graph over a Data table shows for each label: the sum of\nits rows when nothing is named, their average or their count."
+        },
+        "values": {
+          "description": "What is drawn, one to three: columns of a Data table by label, or\nthe rows or columns of a Calc range by the text that names them.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "Kind": {
+      "description": "How a chart draws its series: columns, or a line through the values.",
+      "enum": [
+        "bar",
+        "line"
+      ],
+      "type": "string"
+    },
+    "Look": {
+      "additionalProperties": false,
+      "description": "The look every doc, deck and graph of the project follows.",
+      "properties": {
+        "style": {
+          "$ref": "#/$defs/Style",
+          "default": "sans"
+        },
+        "theme": {
+          "$ref": "#/$defs/Theme",
+          "default": "paper"
+        }
+      },
+      "type": "object"
+    },
+    "NumberFormat": {
+      "additionalProperties": false,
+      "description": "Fixed decimal places and an optional thousands separator.",
+      "properties": {
+        "decimals": {
+          "format": "uint8",
+          "maximum": 12,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "What cells call this definition, unique in the workbook.",
+          "maxLength": 32,
+          "minLength": 1,
+          "type": "string"
+        },
+        "thousands": {
+          "description": "Group thousands with commas.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "decimals",
+        "thousands"
+      ],
+      "type": "object"
+    },
+    "PercentFormat": {
+      "additionalProperties": false,
+      "description": "A fraction shown in hundreds with a percent sign: 0.125 is 12.5%.",
+      "properties": {
+        "decimals": {
+          "format": "uint8",
+          "maximum": 12,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "What cells call this definition, unique in the workbook.",
+          "maxLength": 32,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "decimals"
+      ],
+      "type": "object"
+    },
+    "Period": {
+      "description": "A stretch of the calendar that the rows of a table are added up over.",
+      "enum": [
+        "month",
+        "quarter",
+        "year"
+      ],
+      "type": "string"
+    },
+    "Style": {
+      "description": "The typeface of the slides.",
+      "oneOf": [
+        {
+          "const": "sans",
+          "description": "Inter.",
+          "type": "string"
+        },
+        {
+          "const": "serif",
+          "description": "Source Serif 4.",
+          "type": "string"
+        },
+        {
+          "const": "compact",
+          "description": "Barlow Semi Condensed: narrow letters, so more fits on a line.",
+          "type": "string"
+        }
+      ]
+    },
+    "Tab": {
+      "additionalProperties": false,
+      "description": "A tab the user made. Its content is the file at [`Tab::path`].",
+      "properties": {
+        "id": {
+          "description": "Made once and never shown: lowercase letters and digits. It names\nthe tab's file, so a rename moves nothing.",
+          "pattern": "^[a-z0-9]{1,32}$",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/TabKind"
+        },
+        "name": {
+          "description": "The name on the tab, by which other tabs refer to it. Unique among\nthe tabs without regard to case.",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "TabKind": {
+      "description": "What a tab holds.",
+      "oneOf": [
+        {
+          "const": "doc",
+          "description": "A Markdown document.",
+          "type": "string"
+        },
+        {
+          "const": "deck",
+          "description": "Slides.",
+          "type": "string"
+        },
+        {
+          "const": "calc",
+          "description": "A free grid for calculations.",
+          "type": "string"
+        },
+        {
+          "const": "data",
+          "description": "A table of records.",
+          "type": "string"
+        }
+      ]
+    },
+    "Theme": {
+      "description": "The slide colours.",
+      "oneOf": [
+        {
+          "const": "paper",
+          "description": "Dark ink on warm paper.",
+          "type": "string"
+        },
+        {
+          "const": "night",
+          "description": "Light ink on a dark ground.",
+          "type": "string"
+        }
+      ]
+    },
+    "Total": {
+      "description": "What a graph over a Data table shows for each label, of the numbers\nof the rows that have the label.",
+      "oneOf": [
+        {
+          "const": "sum",
+          "description": "The numbers added up.",
+          "type": "string"
+        },
+        {
+          "const": "average",
+          "description": "Their mean, each row counting the same. A label none of whose\nrows has a number has no value.",
+          "type": "string"
+        },
+        {
+          "const": "count",
+          "description": "How many of the rows have a number.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$id": "https://lululemonen.github.io/forma-release/schemas/project-1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`project.json`: what the project is made of. The content of the tabs,\nthe pictures and the PDFs are files beside it.",
+  "properties": {
+    "$schema": {
+      "default": "https://lululemonen.github.io/forma-release/schemas/project-1.schema.json",
+      "description": "The URL of this schema. Readers ignore it; forma writes it.",
+      "type": "string"
+    },
+    "formats": {
+      "$ref": "#/$defs/Formats",
+      "default": {
+        "currency": [
+          {
+            "after": false,
+            "decimals": 0,
+            "name": "Currency",
+            "symbol": "€",
+            "thousands": true
+          }
+        ],
+        "date": [
+          {
+            "name": "Date",
+            "style": "iso"
+          }
+        ],
+        "number": [
+          {
+            "decimals": 2,
+            "name": "Number",
+            "thousands": true
+          }
+        ],
+        "percent": [
+          {
+            "decimals": 0,
+            "name": "Percent"
+          }
+        ]
+      },
+      "description": "The formats every Calc tab and Data column names."
+    },
+    "graphs": {
+      "description": "The graphs of the Graphs library, in its order.",
+      "items": {
+        "$ref": "#/$defs/Graph"
+      },
+      "type": "array"
+    },
+    "look": {
+      "$ref": "#/$defs/Look",
+      "default": {
+        "style": "sans",
+        "theme": "paper"
+      }
+    },
+    "tabs": {
+      "description": "The tabs from left to right.",
+      "items": {
+        "$ref": "#/$defs/Tab"
+      },
+      "type": "array"
+    },
+    "todo_list": {
+      "description": "The ID of the todo list the Todo panel opens with. The list itself\nis not in the project.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "const": 1,
+      "description": "The format version."
+    }
+  },
+  "required": [
+    "version",
+    "tabs"
+  ],
+  "title": "forma project",
+  "type": "object"
+}

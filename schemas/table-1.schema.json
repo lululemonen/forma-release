@@ -1,0 +1,137 @@
+{
+  "$defs": {
+    "Column": {
+      "additionalProperties": false,
+      "description": "A column: what its values are called and how they are read and shown.",
+      "properties": {
+        "filter": {
+          "description": "The values whose rows show, each as [`Value::key`] writes it.\nRows added later follow it. Without it the column hides no row.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "uniqueItems": true
+        },
+        "format": {
+          "description": "The column's type: the name of one of the project's formats, such\nas `Currency` or `Date`. A column without one holds text.",
+          "maxLength": 32,
+          "minLength": 1,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "description": "The name other tabs read the column by. Unique in the table\nwithout regard to case.",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "width": {
+          "description": "The column's width in points, 48 to 400.",
+          "format": "uint16",
+          "maximum": 400,
+          "minimum": 48,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "type": "object"
+    },
+    "Sort": {
+      "additionalProperties": false,
+      "description": "The column the rows are ordered by.",
+      "properties": {
+        "column": {
+          "description": "The column's place, from zero.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "descending": {
+          "description": "Largest, latest or last in the alphabet first.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "column"
+      ],
+      "type": "object"
+    },
+    "Value": {
+      "anyOf": [
+        {
+          "description": "Nothing, written `null`.",
+          "type": "null"
+        },
+        {
+          "description": "A number, which is also how a date is held: whole days since\n1 January 1970.",
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "description": "Text, never empty.",
+          "type": "string"
+        }
+      ],
+      "description": "What one row holds in one column."
+    }
+  },
+  "$id": "https://lululemonen.github.io/forma-release/schemas/table-1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A table: the content of one Data tab, and its file. Each row has one\nvalue for each column. The formats the columns name are the project's.",
+  "properties": {
+    "$schema": {
+      "default": "https://lululemonen.github.io/forma-release/schemas/table-1.schema.json",
+      "description": "The URL of this schema. Readers ignore it; forma writes it.",
+      "type": "string"
+    },
+    "columns": {
+      "items": {
+        "$ref": "#/$defs/Column"
+      },
+      "maxItems": 256,
+      "type": "array"
+    },
+    "rows": {
+      "items": {
+        "items": {
+          "$ref": "#/$defs/Value"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "sort": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Sort"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The order the rows show in. Their order in the file stays."
+    },
+    "version": {
+      "const": 1,
+      "description": "The format version."
+    }
+  },
+  "required": [
+    "version",
+    "columns",
+    "rows"
+  ],
+  "title": "forma data table",
+  "type": "object"
+}

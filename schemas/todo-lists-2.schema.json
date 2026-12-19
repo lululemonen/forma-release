@@ -1,0 +1,133 @@
+{
+  "$defs": {
+    "List": {
+      "additionalProperties": false,
+      "description": "A list. `todos` is the manual order, which numbering follows.",
+      "properties": {
+        "auto_sort": {
+          "description": "Show open todos alphabetically, then done ones. Numbered lists keep\ntheir number order instead.",
+          "type": "boolean"
+        },
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "numbered": {
+          "description": "Number the todos and keep them in number order.",
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string"
+        },
+        "todos": {
+          "items": {
+            "$ref": "#/$defs/Todo"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "auto_sort",
+        "numbered",
+        "todos"
+      ],
+      "type": "object"
+    },
+    "Status": {
+      "enum": [
+        "normal",
+        "done"
+      ],
+      "type": "string"
+    },
+    "Tag": {
+      "additionalProperties": false,
+      "description": "A tag from the collection's shared set. Todos refer to it by ID, so a\nrename shows on every list.",
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "Todo": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "tags": {
+          "description": "Tag IDs in the order they were added.",
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://lululemonen.github.io/forma-release/schemas/todo-lists-2.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Everything forma todo keeps: the lists in order, the active list and the\nshared tags. IDs are unique across lists, todos and tags.",
+  "properties": {
+    "$schema": {
+      "default": "https://lululemonen.github.io/forma-release/schemas/todo-lists-2.schema.json",
+      "description": "The URL of this schema. Readers ignore it; forma writes it.",
+      "type": "string"
+    },
+    "active": {
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "lists": {
+      "items": {
+        "$ref": "#/$defs/List"
+      },
+      "type": "array"
+    },
+    "tags": {
+      "items": {
+        "$ref": "#/$defs/Tag"
+      },
+      "type": "array"
+    },
+    "version": {
+      "const": 2,
+      "description": "The format version."
+    }
+  },
+  "required": [
+    "version",
+    "active",
+    "tags",
+    "lists"
+  ],
+  "title": "forma todo lists",
+  "type": "object"
+}

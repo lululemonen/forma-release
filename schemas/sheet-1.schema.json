@@ -1,0 +1,117 @@
+{
+  "$defs": {
+    "Cell": {
+      "description": "A cell's content. A formula is stored without its leading `=`.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "number": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "number"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bool": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "bool"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "formula": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "formula"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "CellFormat": {
+      "description": "The format a cell uses: the name of one of the project's definitions,\nor `Header`, `Emphasis` or `Highlight`. Cells without one show numbers\nas they are.",
+      "type": "string"
+    }
+  },
+  "$id": "https://lululemonen.github.io/forma-release/schemas/sheet-1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A sheet: the content of one Calc tab, and its file. Keys of `cells` and\n`formats` are A1 addresses in capitals; `widths` are by zero-based\ncolumn. The formats a cell names are the project's.",
+  "properties": {
+    "$schema": {
+      "default": "https://lululemonen.github.io/forma-release/schemas/sheet-1.schema.json",
+      "description": "The URL of this schema. Readers ignore it; forma writes it.",
+      "type": "string"
+    },
+    "cells": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Cell"
+      },
+      "type": "object"
+    },
+    "formats": {
+      "additionalProperties": {
+        "$ref": "#/$defs/CellFormat"
+      },
+      "description": "The format each formatted cell uses.",
+      "type": "object"
+    },
+    "range": {
+      "description": "The range the tab offers to the project, such as `A1:E7`, when the\nuser marked one. Without it the tab offers its area in use.",
+      "pattern": "^[A-Z]{1,2}[1-9][0-9]{0,4}(:[A-Z]{1,2}[1-9][0-9]{0,4})?$",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "const": 1,
+      "description": "The format version."
+    },
+    "widths": {
+      "additionalProperties": false,
+      "description": "Column widths in points, 48 to 400.",
+      "patternProperties": {
+        "^\\d+$": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "version",
+    "cells"
+  ],
+  "title": "forma calc sheet",
+  "type": "object"
+}

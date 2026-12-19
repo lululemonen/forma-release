@@ -1,0 +1,289 @@
+{
+  "$defs": {
+    "Image": {
+      "additionalProperties": false,
+      "description": "An image file beside the presentation.",
+      "properties": {
+        "alt": {
+          "description": "What the image shows, for people who cannot see it.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Relative to the presentation's folder, with `/` between folders.\nEmpty while the slide waits for a file.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "Slide": {
+      "description": "A slide: its template, an ID that stays with it, and only the fields\nits template allows. Body and columns take bold, italic, links and\nbullets.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "body": {
+              "description": "The subtitle.",
+              "type": "string"
+            },
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "template": {
+              "const": "title",
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "template",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "body": {
+              "type": "string"
+            },
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "template": {
+              "const": "text",
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "template",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A graph or a table of the project, or an image, and only one of\nthem, beside the body's bullets.",
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "graph",
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "graph",
+                  "image"
+                ]
+              },
+              {
+                "required": [
+                  "table",
+                  "image"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "body": {
+              "type": "string"
+            },
+            "graph": {
+              "description": "The name of a graph of the project.",
+              "minLength": 1,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "image": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Image"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "table": {
+              "description": "The name of a Data or Calc tab of the project, whose table or\nrange the slide shows.",
+              "minLength": 1,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "template": {
+              "const": "content",
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "template",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "columns": {
+              "default": [
+                "",
+                ""
+              ],
+              "description": "Left and right.",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "template": {
+              "const": "two-column",
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "template",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "body": {
+              "type": "string"
+            },
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "image": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Image"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "template": {
+              "const": "picture",
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "template",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "body": {
+              "description": "Who said it.",
+              "type": "string"
+            },
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "template": {
+              "const": "quote",
+              "type": "string"
+            },
+            "title": {
+              "description": "The quotation.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "template",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "template": {
+              "const": "blank",
+              "type": "string"
+            }
+          },
+          "required": [
+            "template",
+            "id"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$id": "https://lululemonen.github.io/forma-release/schemas/presentation-3.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A deck: ordered slides. Its typeface and theme are the look of the\nproject it is a tab of. Images are files of the project, named by path.",
+  "properties": {
+    "$schema": {
+      "default": "https://lululemonen.github.io/forma-release/schemas/presentation-3.schema.json",
+      "description": "The URL of this schema. Readers ignore it; forma writes it.",
+      "type": "string"
+    },
+    "slides": {
+      "items": {
+        "$ref": "#/$defs/Slide"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "version": {
+      "const": 3,
+      "description": "The format version."
+    }
+  },
+  "required": [
+    "version",
+    "slides"
+  ],
+  "title": "forma show presentation",
+  "type": "object"
+}
